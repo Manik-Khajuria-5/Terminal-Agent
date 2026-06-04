@@ -73,12 +73,19 @@ export const agentCommand = new Command("agent")
   .action(async (options) => {
     const state = loadProviders();
 
-    if (!state.default || !state.providers[state.default]) {
+    if (!state.default) {
       console.log(chalk.red("No default provider set. Use 'providers login' and 'providers set' first."));
       return;
     }
 
-    const providerName = state.default;
+    const providerName = state.default.split('/')[0];
+    const defaultModel = state.default.includes('/') ? state.default.split('/').slice(1).join('/') : null;
+
+    if (!state.providers[providerName]) {
+      console.log(chalk.red(`Provider '${providerName}' is not configured. Login first.`));
+      return;
+    }
+
     const apiKey = state.providers[providerName].api_key;
     const models = loadModels();
     const modelEntry = models.find((m) => m.provider === providerName);
@@ -96,6 +103,8 @@ export const agentCommand = new Command("agent")
         return;
       }
       model = options.model;
+    } else if (defaultModel) {
+      model = defaultModel;
     } else {
       model = modelEntry.models[0];
     }

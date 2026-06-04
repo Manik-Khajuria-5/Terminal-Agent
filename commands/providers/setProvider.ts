@@ -7,9 +7,10 @@ export const setProviderCommand = new Command("set")
     .argument('<providerName>', 'Name of the provider to set as default')
     .action((providerName: string) => {
         const state = loadProviders();
+        const provider = providerName.split('/')[0];
 
-        if (!state.providers[providerName]) {
-            console.log(chalk.red(`Provider '${providerName}' is not configured. Login first.`));
+        if (!state.providers[provider]) {
+            console.log(chalk.red(`Provider '${provider}' is not configured. Login first.`));
             return;
         }
 
